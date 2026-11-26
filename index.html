@@ -89,9 +89,9 @@ header p { margin: 0; color: var(--muted); }
 
   <section class="kpis" aria-label="Kerncijfers">
     <div class="kpi">
-      <div class="label">Omzet</div>
+      <div class="label">Omzet incl. btw</div>
       <div class="value">€ 1.173.756</div>
-      <div class="note">incl. btw, zonder fooi</div>
+      <div class="note">zonder fooi · excl. btw € 1.055.895</div>
     </div>
     <div class="kpi">
       <div class="label">Aantal bonnen</div>
@@ -106,7 +106,7 @@ header p { margin: 0; color: var(--muted); }
     <div class="kpi">
       <div class="label">Brutomarge</div>
       <div class="value">€ 723.041</div>
-      <div class="note">68,5% van de omzet zonder btw</div>
+      <div class="note">omzet min inkoop, zonder btw · nog vóór personeel en huur</div>
     </div>
   </section>
 
@@ -120,14 +120,21 @@ header p { margin: 0; color: var(--muted); }
 
     <article class="chart" id="grafiek-weekdag">
       <h2>Maandag en dinsdag brengen weinig op</h2>
-      <p class="sub">Gemiddelde omzet per open dag, incl. btw</p>
+      <p class="sub">Gemiddelde omzet per open dag, incl. btw · ma en di zijn lichter gekleurd</p>
       <svg id="svg-weekdag" role="img" aria-labelledby="grafiek-weekdag"></svg>
       <p class="action"><strong>Actie:</strong> maandag en dinsdag zijn samen 15% van de omzet. Onderzoek een kleine aanbieding, of overweeg die dagen dicht te houden.</p>
     </article>
 
+    <article class="chart wide" id="grafiek-maand">
+      <h2>Juli en augustus zijn de sterkste maanden</h2>
+      <p class="sub">Omzet per maand, incl. btw, zonder fooi · oktober 2026 telt alleen 4 dagen</p>
+      <svg id="svg-maand" role="img" aria-labelledby="grafiek-maand"></svg>
+      <p class="action"><strong>Actie:</strong> plan in januari, februari en november minder personeel, of zoek in die maanden extra omzet. Dat zijn de zwakste maanden, met tussen de € 72.000 en € 88.000.</p>
+    </article>
+
     <article class="chart wide" id="grafiek-hh">
       <h2>Happy hour drukt de marge</h2>
-      <p class="sub">Brutomarge in % (zonder btw) op regels met happy hour tegen de rest</p>
+      <p class="sub">Brutomarge in % (zonder btw): regels met happy hour tegen alle andere regels</p>
       <svg id="svg-hh" role="img" aria-labelledby="grafiek-hh"></svg>
       <p class="action"><strong>Actie:</strong> vergelijk een maand met en een maand zonder happy hour op donderdag en vrijdag, en kijk of het aantal bonnen om 17:00 verandert. Of happy hour extra gasten brengt, weten we nu niet.</p>
     </article>
@@ -154,9 +161,24 @@ const weekdag = [
   { label: "Za", eur: 4961 },
   { label: "Zo", eur: 3816 }
 ];
+const maand = [
+  { label: "okt 2025", eur: 92919 },
+  { label: "nov 2025", eur: 87966 },
+  { label: "dec 2025", eur: 95923 },
+  { label: "jan 2026", eur: 82347 },
+  { label: "feb 2026", eur: 71982 },
+  { label: "mrt 2026", eur: 94346 },
+  { label: "apr 2026", eur: 93901 },
+  { label: "mei 2026", eur: 104917 },
+  { label: "jun 2026", eur: 93284 },
+  { label: "jul 2026", eur: 120069, hl: true },
+  { label: "aug 2026", eur: 116696, hl: true },
+  { label: "sep 2026", eur: 102483 },
+  { label: "okt 2026 (4 dagen)", eur: 16924 }
+];
 const hh = [
   { label: "Happy hour", pct: 55.1 },
-  { label: "Rest van de regels", pct: 68.5 }
+  { label: "Alle andere regels", pct: 68.5 }
 ];
 
 const nf = new Intl.NumberFormat("nl-NL");
@@ -198,6 +220,11 @@ bars("svg-dagdeel", dagdeel, {
   max: 50
 });
 bars("svg-weekdag", weekdag, {
+  value: d => d.eur,
+  format: d => "€ " + nf.format(d.eur),
+  highlight: d => !!d.hl
+});
+bars("svg-maand", maand, {
   value: d => d.eur,
   format: d => "€ " + nf.format(d.eur),
   highlight: d => !!d.hl
