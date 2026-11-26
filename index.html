@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Café De Binnenplaats: dashboard week 5</title>
+<style>
+/* Ontwerp: rustig, veel witruimte, één accentkleur. Kleuren komen uit tokens. */
+:root {
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --fg: #1f2a24;
+  --muted: #5f6b64;
+  --line: #e2e0d8;
+  --accent: #2f6f57;
+  --accent-soft: #bcd9cc;
+  --warn: #9a5b1f;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151a17;
+    --surface: #1e2622;
+    --fg: #e8ece9;
+    --muted: #9ba79f;
+    --line: #2f3a34;
+    --accent: #7fc1a3;
+    --accent-soft: #35594a;
+    --warn: #e0a86b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151a17;
+  --surface: #1e2622;
+  --fg: #e8ece9;
+  --muted: #9ba79f;
+  --line: #2f3a34;
+  --accent: #7fc1a3;
+  --accent-soft: #35594a;
+  --warn: #e0a86b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: max(20px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+}
+main { max-width: 1040px; margin: 0 auto; display: grid; gap: 20px; }
+header h1 { font-size: 1.5rem; margin: 0 0 4px; font-weight: 600; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.kpi .label { font-size: .8rem; color: var(--muted); letter-spacing: .02em; }
+.kpi .value { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; overflow-wrap: anywhere; }
+.kpi .note { font-size: .8rem; color: var(--muted); }
+.chart {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px; display: grid; gap: 10px; min-width: 0;
+}
+.chart h2 { font-size: 1.05rem; margin: 0; font-weight: 600; text-wrap: balance; }
+.chart .sub { font-size: .85rem; color: var(--muted); margin: 0; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart svg text { fill: var(--fg); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart svg .axis { fill: var(--muted); }
+.action {
+  margin: 0; padding: 10px 12px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--fg); font-size: .95rem;
+}
+.action strong { font-weight: 600; }
+.note-box { font-size: .82rem; color: var(--muted); }
+.grid3 { display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .grid3 { grid-template-columns: 1fr 1fr; } .grid3 .wide { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: no-preference) { .chart { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Café De Binnenplaats: kerncijfers week 5</h1>
+    <p>1 oktober 2025 t/m 4 oktober 2026 · bedragen in euro · omzet zonder fooi</p>
+  </header>
+
+  <section class="kpis" aria-label="Kerncijfers">
+    <div class="kpi">
+      <div class="label">Omzet</div>
+      <div class="value">€ 1.173.756</div>
+      <div class="note">incl. btw, zonder fooi</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Aantal bonnen</div>
+      <div class="value">35.984</div>
+      <div class="note">over 357 verkoopdagen</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Gemiddelde bon</div>
+      <div class="value">€ 32,62</div>
+      <div class="note">omzet gedeeld door bonnen</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Brutomarge</div>
+      <div class="value">€ 723.041</div>
+      <div class="note">68,5% van de omzet zonder btw</div>
+    </div>
+  </section>
+
+  <section class="grid3">
+    <article class="chart" id="grafiek-dagdeel">
+      <h2>Lunch brengt het meeste op</h2>
+      <p class="sub">Omzet per dagdeel, aandeel van het totaal</p>
+      <svg id="svg-dagdeel" role="img" aria-labelledby="grafiek-dagdeel"></svg>
+      <p class="action"><strong>Actie:</strong> plan personeel en inkoop vooral op zaterdag en tijdens de lunch. Zaterdag is alleen al 22% van de omzet.</p>
+    </article>
+
+    <article class="chart" id="grafiek-weekdag">
+      <h2>Maandag en dinsdag brengen weinig op</h2>
+      <p class="sub">Gemiddelde omzet per open dag, incl. btw</p>
+      <svg id="svg-weekdag" role="img" aria-labelledby="grafiek-weekdag"></svg>
+      <p class="action"><strong>Actie:</strong> maandag en dinsdag zijn samen 15% van de omzet. Onderzoek een kleine aanbieding, of overweeg die dagen dicht te houden.</p>
+    </article>
+
+    <article class="chart wide" id="grafiek-hh">
+      <h2>Happy hour drukt de marge</h2>
+      <p class="sub">Brutomarge in % (zonder btw) op regels met happy hour tegen de rest</p>
+      <svg id="svg-hh" role="img" aria-labelledby="grafiek-hh"></svg>
+      <p class="action"><strong>Actie:</strong> vergelijk een maand met en een maand zonder happy hour op donderdag en vrijdag, en kijk of het aantal bonnen om 17:00 verandert. Of happy hour extra gasten brengt, weten we nu niet.</p>
+    </article>
+  </section>
+
+  <p class="note-box">Bron: kassadata_cafe_de_binnenplaats.csv, productkaart en de analyse in analyse.md. De dubbele regels (9.167 stuks) zijn meegeteld; zie data-check.md. De kostprijs komt uit de productkaart en is niet met facturen gecontroleerd.</p>
+</main>
+
+<script>
+// Samengevatte cijfers uit de analyse. Geen ruwe kassadata op deze pagina.
+const dagdeel = [
+  { label: "Lunch", pct: 36.8, eur: 431889 },
+  { label: "Diner", pct: 23.6, eur: 277175 },
+  { label: "Borrel", pct: 21.5, eur: 252649 },
+  { label: "Middag", pct: 9.5, eur: 111696 },
+  { label: "Ochtend", pct: 8.5, eur: 100346 }
+];
+const weekdag = [
+  { label: "Ma", eur: 1844, hl: true },
+  { label: "Di", eur: 1879, hl: true },
+  { label: "Wo", eur: 3008 },
+  { label: "Do", eur: 3188 },
+  { label: "Vr", eur: 4010 },
+  { label: "Za", eur: 4961 },
+  { label: "Zo", eur: 3816 }
+];
+const hh = [
+  { label: "Happy hour", pct: 55.1 },
+  { label: "Rest van de regels", pct: 68.5 }
+];
+
+const nf = new Intl.NumberFormat("nl-NL");
+const nf1 = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// Eén tekenfunctie voor staafdiagrammen. Schaal start bij nul en de waarden zijn zichtbaar.
+function bars(svgId, items, { value, format, highlight, max }) {
+  const svg = document.getElementById(svgId);
+  const W = 520, rowH = 34, labelW = 110, padR = 90, top = 6;
+  const H = top + items.length * rowH + 6;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const top_max = max ?? Math.max(...items.map(value)) * 1.05;
+  const plotW = W - labelW - padR;
+  const ns = "http://www.w3.org/2000/svg";
+  svg.textContent = "";
+  items.forEach((it, i) => {
+    const y = top + i * rowH;
+    const v = value(it);
+    const w = Math.max(2, (v / top_max) * plotW);
+    const lab = document.createElementNS(ns, "text");
+    lab.setAttribute("x", 0); lab.setAttribute("y", y + 21);
+    lab.textContent = it.label; svg.appendChild(lab);
+    const rect = document.createElementNS(ns, "rect");
+    rect.setAttribute("x", labelW); rect.setAttribute("y", y + 6);
+    rect.setAttribute("width", w); rect.setAttribute("height", 20);
+    rect.setAttribute("rx", 4);
+    rect.setAttribute("fill", highlight(it) ? "var(--accent)" : "var(--accent-soft)");
+    svg.appendChild(rect);
+    const val = document.createElementNS(ns, "text");
+    val.setAttribute("x", labelW + w + 8); val.setAttribute("y", y + 21);
+    val.textContent = format(it); svg.appendChild(val);
+  });
+}
+
+bars("svg-dagdeel", dagdeel, {
+  value: d => d.pct,
+  format: d => nf1.format(d.pct) + "%",
+  highlight: d => d.label === "Lunch",
+  max: 50
+});
+bars("svg-weekdag", weekdag, {
+  value: d => d.eur,
+  format: d => "€ " + nf.format(d.eur),
+  highlight: d => !!d.hl
+});
+bars("svg-hh", hh, {
+  value: d => d.pct,
+  format: d => nf1.format(d.pct) + "%",
+  highlight: d => d.label === "Happy hour",
+  max: 80
+});
+</script>
+</body>
+</html>
